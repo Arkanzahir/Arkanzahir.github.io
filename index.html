@@ -8,32 +8,87 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
       rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+      :root {
+        --bg-primary: #f5f5f5;
+        --bg-secondary: white;
+        --text-primary: #333;
+        --text-secondary: #999;
+        --border-color: #e5e5e5;
+        --progress-bg: #f0f0f0;
+      }
+
+      body.dark-mode {
+        --bg-primary: #1a1a1a;
+        --bg-secondary: #2d2d2d;
+        --text-primary: #e0e0e0;
+        --text-secondary: #888;
+        --border-color: #444;
+        --progress-bg: #444;
+      }
+
       body {
-        background-color: #f5f5f5;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
           sans-serif;
         margin: 0;
         padding: 20px;
+        transition: background-color 0.3s, color 0.3s;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
       }
 
       .dashboard-title {
-        color: #666;
+        color: var(--text-secondary);
         font-weight: 400;
         font-size: 24px;
-        margin-bottom: 20px;
-        margin-left: 5px;
+        margin: 0;
+      }
+
+      .theme-toggle {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 50px;
+        padding: 8px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+      }
+
+      .theme-toggle:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
       }
 
       .sensor-card {
-        background: white;
+        background: var(--bg-secondary);
         border-radius: 8px;
-        border: 1px solid #e5e5e5;
+        border: 1px solid var(--border-color);
         margin-bottom: 15px;
         height: 120px;
         position: relative;
         overflow: hidden;
         box-shadow: none;
+        transition: all 0.3s;
+        cursor: pointer;
+      }
+
+      .sensor-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
       }
 
       .card-accent {
@@ -59,6 +114,9 @@
       .accent-red {
         background-color: #f44336;
       }
+      .accent-purple {
+        background-color: #9c27b0;
+      }
 
       .card-content {
         padding: 15px 20px 15px 25px;
@@ -69,7 +127,7 @@
       }
 
       .sensor-label {
-        color: #999;
+        color: var(--text-secondary);
         font-size: 11px;
         font-weight: 500;
         text-transform: uppercase;
@@ -86,7 +144,7 @@
       }
 
       .sensor-value {
-        color: #333;
+        color: var(--text-primary);
         font-size: 28px;
         font-weight: 600;
         line-height: 1;
@@ -94,7 +152,7 @@
       }
 
       .sensor-unit {
-        color: #333;
+        color: var(--text-primary);
         font-size: 28px;
         font-weight: 600;
       }
@@ -106,7 +164,7 @@
 
       .progress-bar-custom {
         height: 4px;
-        background-color: #f0f0f0;
+        background-color: var(--progress-bg);
         border-radius: 2px;
         overflow: hidden;
       }
@@ -120,15 +178,106 @@
       .progress-cyan {
         background-color: #00bcd4;
       }
+      .progress-orange {
+        background-color: #ff9800;
+      }
+      .progress-blue {
+        background-color: #2196f3;
+      }
 
-      .icon-placeholder {
+      .sensor-icon {
         position: absolute;
         top: 15px;
         right: 15px;
-        width: 20px;
-        height: 20px;
-        background-color: #f0f0f0;
-        border-radius: 3px;
+        font-size: 20px;
+        opacity: 0.3;
+      }
+
+      .status-indicator {
+        position: absolute;
+        top: 12px;
+        right: 45px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #4caf50;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .chart-container {
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        padding: 20px;
+        margin-top: 20px;
+      }
+
+      .chart-title {
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 20px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .stat-card {
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+      }
+
+      .stat-content h3 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .stat-content p {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .last-update {
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 12px;
+        margin-top: 20px;
       }
 
       .row {
@@ -164,7 +313,53 @@
   </head>
   <body>
     <div class="container-fluid">
-      <h1 class="dashboard-title">Smart Farming</h1>
+      <div class="header">
+        <h1 class="dashboard-title">Smart Farming Dashboard</h1>
+        <button class="theme-toggle" onclick="toggleTheme()">
+          <i class="fas fa-moon" id="theme-icon"></i>
+          <span id="theme-text">Dark Mode</span>
+        </button>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <i class="fas fa-seedling"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="active-sensors">10</h3>
+            <p>Sensor Aktif</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="data-points">1,234</h3>
+            <p>Data Points Hari Ini</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="status">Normal</h3>
+            <p>Status Sistem</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <i class="fas fa-leaf"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="efficiency">95%</h3>
+            <p>Efisiensi</p>
+          </div>
+        </div>
+      </div>
 
       <!-- Baris pertama -->
       <div class="row">
@@ -176,11 +371,12 @@
               <div class="sensor-label">KELEMBABAN (RH)</div>
               <div class="sensor-value-container">
                 <div class="sensor-value">
-                  54 <span class="sensor-unit">%</span>
+                  <span id="humidity">54</span> <span class="sensor-unit">%</span>
                 </div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-tint sensor-icon" style="color: #2196f3;"></i>
           </div>
         </div>
 
@@ -192,11 +388,12 @@
               <div class="sensor-label">TDS</div>
               <div class="sensor-value-container">
                 <div class="sensor-value">
-                  400 <span class="sensor-unit">ppm</span>
+                  <span id="tds">400</span> <span class="sensor-unit">ppm</span>
                 </div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-water sensor-icon" style="color: #4caf50;"></i>
           </div>
         </div>
 
@@ -208,19 +405,21 @@
               <div class="sensor-label">KEKERUHAN (TURBID)</div>
               <div class="sensor-value-container">
                 <div class="sensor-value">
-                  18 <span class="sensor-unit">NTU</span>
+                  <span id="turbidity">18</span> <span class="sensor-unit">NTU</span>
                 </div>
               </div>
               <div class="progress-container">
                 <div class="progress-bar-custom">
                   <div
+                    id="turbidity-progress"
                     class="progress-fill progress-cyan"
                     style="width: 35%"
                   ></div>
                 </div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-eye sensor-icon" style="color: #00bcd4;"></i>
           </div>
         </div>
 
@@ -232,11 +431,12 @@
               <div class="sensor-label">TEMPERATUR AIR (WTEMP)</div>
               <div class="sensor-value-container">
                 <div class="sensor-value">
-                  25 <span class="sensor-unit">C</span>
+                  <span id="water-temp">25</span> <span class="sensor-unit">°C</span>
                 </div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-thermometer-half sensor-icon" style="color: #ff9800;"></i>
           </div>
         </div>
 
@@ -247,10 +447,11 @@
             <div class="card-content">
               <div class="sensor-label">ALIRAN AIR (WFLOW)</div>
               <div class="sensor-value-container">
-                <div class="sensor-value">34</div>
+                <div class="sensor-value"><span id="water-flow">34</span></div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-grip-lines sensor-icon" style="color: #f44336;"></i>
           </div>
         </div>
       </div>
@@ -267,11 +468,12 @@
               </div>
               <div class="sensor-value-container">
                 <div class="sensor-value">
-                  10 <span class="sensor-unit">ppm</span>
+                  <span id="oxygen">10</span> <span class="sensor-unit">ppm</span>
                 </div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-wind sensor-icon" style="color: #2196f3;"></i>
           </div>
         </div>
 
@@ -283,11 +485,12 @@
               <div class="sensor-label">INTENSITAS CAHAYA (LUX)</div>
               <div class="sensor-value-container">
                 <div class="sensor-value">
-                  100 <span class="sensor-unit">Lux</span>
+                  <span id="light">100</span> <span class="sensor-unit">Lux</span>
                 </div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-sun sensor-icon" style="color: #4caf50;"></i>
           </div>
         </div>
 
@@ -299,19 +502,21 @@
               <div class="sensor-label">TEMPERATUR UDARA<br />(AMTEMP)</div>
               <div class="sensor-value-container">
                 <div class="sensor-value">
-                  34 <span class="sensor-unit">C</span>
+                  <span id="air-temp">34</span> <span class="sensor-unit">°C</span>
                 </div>
               </div>
               <div class="progress-container">
                 <div class="progress-bar-custom">
                   <div
-                    class="progress-fill progress-cyan"
+                    id="air-temp-progress"
+                    class="progress-fill progress-orange"
                     style="width: 68%"
                   ></div>
                 </div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-temperature-high sensor-icon" style="color: #00bcd4;"></i>
           </div>
         </div>
 
@@ -322,10 +527,11 @@
             <div class="card-content">
               <div class="sensor-label">EC</div>
               <div class="sensor-value-container">
-                <div class="sensor-value">2</div>
+                <div class="sensor-value"><span id="ec">2</span></div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-bolt sensor-icon" style="color: #ff9800;"></i>
           </div>
         </div>
 
@@ -336,13 +542,232 @@
             <div class="card-content">
               <div class="sensor-label">PH</div>
               <div class="sensor-value-container">
-                <div class="sensor-value">7.1</div>
+                <div class="sensor-value"><span id="ph">7.1</span></div>
               </div>
             </div>
-            <div class="icon-placeholder"></div>
+            <div class="status-indicator"></div>
+            <i class="fas fa-flask sensor-icon" style="color: #f44336;"></i>
           </div>
         </div>
       </div>
+
+      <!-- Charts Section -->
+      <div class="chart-container">
+        <div class="chart-title">Grafik Monitoring Sensor (24 Jam Terakhir)</div>
+        <canvas id="sensorChart" height="80"></canvas>
+      </div>
+
+      <div class="last-update">
+        Terakhir diperbarui: <span id="last-update">--</span>
+      </div>
     </div>
+
+    <script>
+      // Theme Toggle
+      function toggleTheme() {
+        const body = document.body;
+        const themeIcon = document.getElementById('theme-icon');
+        const themeText = document.getElementById('theme-text');
+        
+        body.classList.toggle('dark-mode');
+        
+        if (body.classList.contains('dark-mode')) {
+          themeIcon.className = 'fas fa-sun';
+          themeText.textContent = 'Light Mode';
+          localStorage.setItem('theme', 'dark');
+        } else {
+          themeIcon.className = 'fas fa-moon';
+          themeText.textContent = 'Dark Mode';
+          localStorage.setItem('theme', 'light');
+        }
+        
+        // Update chart colors
+        updateChartTheme();
+      }
+
+      // Load saved theme
+      window.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+          document.body.classList.add('dark-mode');
+          document.getElementById('theme-icon').className = 'fas fa-sun';
+          document.getElementById('theme-text').textContent = 'Light Mode';
+        }
+      });
+
+      // Sensor data simulation
+      const sensorData = {
+        humidity: { value: 54, min: 45, max: 65 },
+        tds: { value: 400, min: 350, max: 450 },
+        turbidity: { value: 18, min: 10, max: 30 },
+        waterTemp: { value: 25, min: 20, max: 30 },
+        waterFlow: { value: 34, min: 25, max: 45 },
+        oxygen: { value: 10, min: 8, max: 12 },
+        light: { value: 100, min: 80, max: 150 },
+        airTemp: { value: 34, min: 28, max: 38 },
+        ec: { value: 2, min: 1.5, max: 2.5 },
+        ph: { value: 7.1, min: 6.5, max: 7.5 }
+      };
+
+      // Update sensor values
+      function updateSensorValues() {
+        Object.keys(sensorData).forEach(key => {
+          const data = sensorData[key];
+          const variation = (Math.random() - 0.5) * 2;
+          data.value = Math.max(data.min, Math.min(data.max, data.value + variation));
+        });
+
+        document.getElementById('humidity').textContent = Math.round(sensorData.humidity.value);
+        document.getElementById('tds').textContent = Math.round(sensorData.tds.value);
+        document.getElementById('turbidity').textContent = Math.round(sensorData.turbidity.value);
+        document.getElementById('water-temp').textContent = Math.round(sensorData.waterTemp.value);
+        document.getElementById('water-flow').textContent = Math.round(sensorData.waterFlow.value);
+        document.getElementById('oxygen').textContent = Math.round(sensorData.oxygen.value);
+        document.getElementById('light').textContent = Math.round(sensorData.light.value);
+        document.getElementById('air-temp').textContent = Math.round(sensorData.airTemp.value);
+        document.getElementById('ec').textContent = sensorData.ec.value.toFixed(1);
+        document.getElementById('ph').textContent = sensorData.ph.value.toFixed(1);
+
+        // Update progress bars
+        const turbidityPercent = ((sensorData.turbidity.value - sensorData.turbidity.min) / 
+          (sensorData.turbidity.max - sensorData.turbidity.min)) * 100;
+        document.getElementById('turbidity-progress').style.width = turbidityPercent + '%';
+
+        const airTempPercent = ((sensorData.airTemp.value - sensorData.airTemp.min) / 
+          (sensorData.airTemp.max - sensorData.airTemp.min)) * 100;
+        document.getElementById('air-temp-progress').style.width = airTempPercent + '%';
+
+        // Update last update time
+        const now = new Date();
+        document.getElementById('last-update').textContent = now.toLocaleTimeString('id-ID');
+
+        // Update data points
+        const dataPoints = document.getElementById('data-points');
+        const currentCount = parseInt(dataPoints.textContent.replace(',', ''));
+        dataPoints.textContent = (currentCount + 1).toLocaleString('id-ID');
+      }
+
+      // Chart setup
+      let sensorChart;
+      const chartLabels = [];
+      const chartDataHumidity = [];
+      const chartDataTemp = [];
+      const chartDataPH = [];
+
+      function initChart() {
+        const ctx = document.getElementById('sensorChart').getContext('2d');
+        const isDarkMode = document.body.classList.contains('dark-mode');
+        
+        sensorChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: chartLabels,
+            datasets: [
+              {
+                label: 'Kelembaban (%)',
+                data: chartDataHumidity,
+                borderColor: '#2196f3',
+                backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                tension: 0.4,
+                fill: true
+              },
+              {
+                label: 'Temperatur (°C)',
+                data: chartDataTemp,
+                borderColor: '#ff9800',
+                backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                tension: 0.4,
+                fill: true
+              },
+              {
+                label: 'PH',
+                data: chartDataPH,
+                borderColor: '#f44336',
+                backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                tension: 0.4,
+                fill: true
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                labels: {
+                  color: isDarkMode ? '#e0e0e0' : '#333'
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: {
+                  color: isDarkMode ? '#444' : '#e5e5e5'
+                },
+                ticks: {
+                  color: isDarkMode ? '#888' : '#999'
+                }
+              },
+              x: {
+                grid: {
+                  color: isDarkMode ? '#444' : '#e5e5e5'
+                },
+                ticks: {
+                  color: isDarkMode ? '#888' : '#999'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function updateChart() {
+        const now = new Date();
+        const timeStr = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+        
+        chartLabels.push(timeStr);
+        chartDataHumidity.push(sensorData.humidity.value);
+        chartDataTemp.push(sensorData.waterTemp.value);
+        chartDataPH.push(sensorData.ph.value);
+
+        // Keep only last 20 data points
+        if (chartLabels.length > 20) {
+          chartLabels.shift();
+          chartDataHumidity.shift();
+          chartDataTemp.shift();
+          chartDataPH.shift();
+        }
+
+        sensorChart.update();
+      }
+
+      function updateChartTheme() {
+        if (!sensorChart) return;
+        
+        const isDarkMode = document.body.classList.contains('dark-mode');
+        
+        sensorChart.options.plugins.legend.labels.color = isDarkMode ? '#e0e0e0' : '#333';
+        sensorChart.options.scales.y.grid.color = isDarkMode ? '#444' : '#e5e5e5';
+        sensorChart.options.scales.y.ticks.color = isDarkMode ? '#888' : '#999';
+        sensorChart.options.scales.x.grid.color = isDarkMode ? '#444' : '#e5e5e5';
+        sensorChart.options.scales.x.ticks.color = isDarkMode ? '#888' : '#999';
+        
+        sensorChart.update();
+      }
+
+      // Initialize
+      window.addEventListener('DOMContentLoaded', () => {
+        initChart();
+        updateSensorValues();
+        updateChart();
+        
+        // Update every 3 seconds
+        setInterval(() => {
+          updateSensorValues();
+          updateChart();
+        }, 3000);
+      });
+    </script>
   </body>
 </html>
